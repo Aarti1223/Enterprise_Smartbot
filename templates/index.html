@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SRPL MIND - Enterprise AI Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.3/cdn.js" defer></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='logo.jpeg') }}" alt="Logo" class="logo">
+
+            </div>
+
+            <button class="new-chat-btn" onclick="startNewChat()">
+                <span>+</span> New Chat
+            </button>
+
+            <input type="text" class="search-box" placeholder="Search chats" />
+
+            <div class="history-section">
+                <div class="history-title">HISTORY</div>
+                <div class="chat-item active" onclick="loadChat(this, 'hello')">hello</div>
+                <div class="chat-item" onclick="loadChat(this, 'hi')">hi</div>
+                <div class="chat-item" onclick="loadChat(this, 'hello')">hello</div>
+                <div class="chat-item" onclick="loadChat(this, 'hello')">hello</div>
+                <div class="chat-item" onclick="loadChat(this, 'hello')">hello</div>
+                <div class="chat-item" onclick="loadChat(this, 'hello')">hello</div>
+                <div class="chat-item" onclick="loadChat(this, 'hi')">hi</div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="token-info">Token Quota</div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="token-info">763 / 1000 tokens</div>
+
+                <div class="footer-buttons">
+                    <button class="footer-btn">🔄 Regenerate</button>
+                    <button class="footer-btn">👍</button>
+                    <button class="footer-btn">👎</button>
+                </div>
+
+                <div class="status">
+                    <div class="status-dot"></div>
+                    <span>Running</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="main-chat">
+            <!-- Updated HTML for the header section -->
+            <div class="chat-header">
+                <div>
+                    <div class="chat-title">SPRL MINDS</div>
+                </div>
+                <div class="header-actions">
+                    <div class="header-info">939b7b93</div>
+                    <div class="user-dropdown">
+                        <button class="header-btn" id="userDropdownBtn" onclick="toggleUserDropdown()">
+                            <span id="userInitial">J</span>
+                        </button>
+                        <div class="user-dropdown-content" id="userDropdownContent">
+                            <div class="user-info-section">
+                                <div class="user-avatar-large" id="userAvatarLarge">A</div>
+                                <div class="user-name-large" id="userNameDisplay">Loading...</div>
+                                <div class="user-email" id="userEmailDisplay">Loading...</div>
+                            </div>
+                            <div class="dropdown-item" onclick="openSettings()">
+                                <span>⚙️</span>
+                                <span>Settings</span>
+                            </div>
+                            <hr class="dropdown-divider">
+                            <div class="dropdown-item" onclick="showLogoutConfirmation()">
+                                <span>🚪</span>
+                                <span>Log Out</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Logout Confirmation Modal -->
+            <div id="logoutModal" class="modal-overlay hidden">
+                <div class="logout-modal-content">
+                    <div class="logout-modal-header">
+                        <h3>Confirm Logout</h3>
+                    </div>
+                    <div class="logout-modal-body">
+                        <p>Are you sure you want to log out of SPRL MINDS?</p>
+                    </div>
+                    <div class="logout-modal-footer">
+                        <button class="logout-btn cancel" onclick="closeLogoutModal()">Cancel</button>
+                        <button class="logout-btn confirm" onclick="confirmLogout()">Log Out</button>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-title">Welcome to SPRL MIND</div>
+                    <div class="welcome-subtitle">How can I help you today?</div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <textarea class="input-box" id="messageInput" placeholder="Tell me something new today" rows="1"
+                        onkeydown="handleKeyDown(event)" oninput="adjustTextareaHeight(this)"></textarea>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Provide Correct Answer</h3>
+                <button class="modal-close" onclick="closeFeedbackModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="feedback-section">
+                    <label>Original Question:</label>
+                    <div id="originalQuestion" class="feedback-text"></div>
+                </div>
+                <div class="feedback-section">
+                    <label>AI Response:</label>
+                    <div id="originalResponse" class="feedback-text"></div>
+                </div>
+                <div class="feedback-section">
+                    <label>Correct Answer:</label>
+                    <textarea id="correctAnswerInput" class="feedback-textarea"
+                        placeholder="Please provide the correct answer..." rows="4"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="closeFeedbackModal()">Cancel</button>
+                <button class="modal-btn submit" onclick="submitFeedback()">Submit Feedback</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentChatId = null;
+        let chatHistory = {};
+        let messageCounter = 0;
+        let currentFeedbackData = null;
+        let userData = null; // New variable for user info
+
+        function adjustTextareaHeight(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+            const sendBtn = document.getElementById('sendBtn');
+            if (sendBtn) {
+                sendBtn.disabled = textarea.value.trim() === '';
+            }
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function usePrompt(prompt) {
+            const input = document.getElementById('messageInput');
+            input.value = prompt;
+            adjustTextareaHeight(input);
+            input.focus();
+        }
+
+        function startNewChat() {
+            currentChatId = null;
+            const chatMessages = document.getElementById('chatMessages');
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            chatMessages.innerHTML = '';
+            chatMessages.appendChild(welcomeScreen.cloneNode(true));
+            document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('active'));
+        }
+
+        function loadChat(element, chatTitle) {
+            document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            if (welcomeScreen) welcomeScreen.classList.add('hidden');
+            currentChatId = chatTitle;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            if (welcomeScreen && !welcomeScreen.classList.contains('hidden')) {
+                welcomeScreen.classList.add('hidden');
+            }
+            addMessage(message, 'user');
+            input.value = '';
+            adjustTextareaHeight(input);
+            const loadingDiv = addLoadingMessage();
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: message, user_id: 'default-user@sprl.com' })
+                });
+                const data = await response.json();
+                removeLoadingMessage(loadingDiv);
+                if (response.ok) {
+                    addMessage(data.answer, 'ai', false, message);
+                    updateTokenDisplay(data.tokens_remaining, data.tokens_used);
+                } else {
+                    addMessage(`Error: ${data.error}`, 'ai', true);
+                }
+            } catch (error) {
+                removeLoadingMessage(loadingDiv);
+                addMessage('Sorry, there was an error processing your request. Please try again.', 'ai', true);
+                console.error('Error:', error);
+            }
+        }
+
+        function addLoadingMessage() {
+            const chatMessages = document.getElementById('chatMessages');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message ai-message loading';
+            loadingDiv.innerHTML = `
+                <div class="message-avatar">AI</div>
+                <div class="message-content">
+                    <div class="typing-indicator"><span></span><span></span><span></span></div>
+                </div>`;
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return loadingDiv;
+        }
+
+        function removeLoadingMessage(loadingDiv) {
+            if (loadingDiv && loadingDiv.parentNode) loadingDiv.parentNode.removeChild(loadingDiv);
+        }
+
+        function updateTokenDisplay(tokensRemaining) {
+            const tokenInfo = document.querySelectorAll('.token-info')[1];
+            const progressFill = document.querySelector('.progress-fill');
+            if (tokenInfo) {
+                tokenInfo.textContent = `${1000 - tokensRemaining} / 1000 tokens`;
+            }
+            if (progressFill) {
+                const percentage = ((1000 - tokensRemaining) / 1000) * 100;
+                progressFill.style.width = `${percentage}%`;
+            }
+        }
+
+        function addMessage(content, sender, isError = false, originalQuery = null) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message ${isError ? 'error' : ''}`;
+            const avatar = sender === 'user' ? 'U' : 'AI';
+            const messageId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-text">${content}</div>
+                    ${sender === 'ai' && !isError ? `
+                        <div class="message-actions">
+                            <button class="action-btn correct" onclick="provideFeedback('${messageId}', 'correct', '${escapeHtml(content)}', '${escapeHtml(originalQuery || '')}')">👍 Correct</button>
+                            <button class="action-btn incorrect" onclick="provideFeedback('${messageId}', 'incorrect', '${escapeHtml(content)}', '${escapeHtml(originalQuery || '')}')">👎 Incorrect</button>
+                        </div>` : ''}
+                </div>`;
+            messageDiv.setAttribute('data-message-id', messageId);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            if (!currentChatId && sender === 'user') {
+                const firstWords = content.split(' ').slice(0, 3).join(' ');
+                addChatToHistory(firstWords);
+                currentChatId = firstWords;
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        }
+
+        function unescapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.innerHTML = text.replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+            return div.textContent;
+        }
+
+        async function provideFeedback(messageId, type, response, originalQuery) {
+            const unescapedResponse = unescapeHtml(response);
+            const unescapedQuery = unescapeHtml(originalQuery);
+            if (type === 'correct') {
+                try {
+                    const feedbackResponse = await fetch('/feedback', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: 'default-user@sprl.com',
+                            original_query: unescapedQuery,
+                            original_response: unescapedResponse,
+                            feedback_type: 'correct'
+                        })
+                    });
+                    if (feedbackResponse.ok) {
+                        updateFeedbackButtons(messageId, 'correct');
+                        showNotification('Thank you for your feedback!', 'success');
+                    }
+                } catch (error) {
+                    console.error('Error submitting positive feedback:', error);
+                    showNotification('Error submitting feedback', 'error');
+                }
+            } else if (type === 'incorrect') {
+                currentFeedbackData = { messageId, originalQuery: unescapedQuery, originalResponse: unescapedResponse };
+                openFeedbackModal();
+            }
+        }
+
+        function openFeedbackModal() {
+            if (!currentFeedbackData) return;
+            document.getElementById('originalQuestion').textContent = currentFeedbackData.originalQuery || 'N/A';
+            document.getElementById('originalResponse').textContent = currentFeedbackData.originalResponse;
+            document.getElementById('correctAnswerInput').value = '';
+            document.getElementById('feedbackModal').classList.remove('hidden');
+            document.getElementById('correctAnswerInput').focus();
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+            currentFeedbackData = null;
+        }
+
+        async function submitFeedback() {
+            const correctAnswer = document.getElementById('correctAnswerInput').value.trim();
+            if (!correctAnswer) {
+                showNotification('Please provide a correct answer', 'error');
+                return;
+            }
+            if (!currentFeedbackData) {
+                showNotification('Error: No feedback data available', 'error');
+                return;
+            }
+            try {
+                const feedbackResponse = await fetch('/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: 'default-user@sprl.com',
+                        original_query: currentFeedbackData.originalQuery,
+                        original_response: currentFeedbackData.originalResponse,
+                        corrected_answer: correctAnswer,
+                        feedback_type: 'incorrect'
+                    })
+                });
+                if (feedbackResponse.ok) {
+                    updateFeedbackButtons(currentFeedbackData.messageId, 'incorrect');
+                    showNotification('Thank you for your feedback! This will help improve future responses.', 'success');
+                    closeFeedbackModal();
+                } else {
+                    const errorData = await feedbackResponse.json();
+                    showNotification('Error submitting feedback: ' + (errorData.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error submitting feedback:', error);
+                showNotification('Network error submitting feedback', 'error');
+            }
+        }
+
+        function updateFeedbackButtons(messageId, feedbackType) {
+            const messageDiv = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (!messageDiv) return;
+            const actionsDiv = messageDiv.querySelector('.message-actions');
+            if (!actionsDiv) return;
+            if (feedbackType === 'correct') {
+                actionsDiv.innerHTML = `<span class="feedback-received correct">✓ Marked as Correct</span>`;
+            } else if (feedbackType === 'incorrect') {
+                actionsDiv.innerHTML = `<span class="feedback-received incorrect">✓ Feedback Submitted</span>`;
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) existingNotification.remove();
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => { if (notification.parentNode) notification.remove(); }, 3000);
+        }
+
+        async function loadChatHistory() {
+            try {
+                const response = await fetch('/history');
+                const data = await response.json();
+                if (response.ok && data.history) {
+                    const historySection = document.querySelector('.history-section');
+                    const historyTitle = historySection.querySelector('.history-title');
+                    const existingItems = historySection.querySelectorAll('.chat-item');
+                    existingItems.forEach(item => {
+                        if (!item.textContent.match(/^(hello|hi)$/)) item.remove();
+                    });
+                    data.history.forEach(chat => {
+                        const chatItem = document.createElement('div');
+                        chatItem.className = 'chat-item';
+                        chatItem.textContent = chat[0].split(' ').slice(0, 3).join(' ');
+                        chatItem.onclick = () => loadChat(chatItem, chat[0]);
+                        historyTitle.insertAdjacentElement('afterend', chatItem);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading chat history:', error);
+            }
+        }
+
+        function addChatToHistory(title) {
+            const historySection = document.querySelector('.history-section');
+            const chatItem = document.createElement('div');
+            chatItem.className = 'chat-item';
+            chatItem.textContent = title;
+            chatItem.onclick = () => loadChat(chatItem, title);
+            const historyTitle = historySection.querySelector('.history-title');
+            historyTitle.insertAdjacentElement('afterend', chatItem);
+        }
+
+        // ===== NEW USER INFO & LOGOUT FUNCTIONS =====
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/user-info');
+                if (response.ok) {
+                    userData = await response.json();
+                    updateUserDisplay();
+                } else {
+                    console.log('User not authenticated, redirecting to login');
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                console.error('Error loading user info:', error);
+                window.location.href = '/';
+            }
+        }
+
+        function updateUserDisplay() {
+            if (!userData) return;
+            const userInitial = document.getElementById('userInitial');
+            const userAvatarLarge = document.getElementById('userAvatarLarge');
+            const userNameDisplay = document.getElementById('userNameDisplay');
+            const userEmailDisplay = document.getElementById('userEmailDisplay');
+            const initial = userData.user_name ? userData.user_name.charAt(0).toUpperCase() : 'U';
+            if (userInitial) userInitial.textContent = initial;
+            if (userAvatarLarge) userAvatarLarge.textContent = initial;
+            if (userNameDisplay) userNameDisplay.textContent = userData.user_name || 'User';
+            if (userEmailDisplay) userEmailDisplay.textContent = userData.user_email || '';
+        }
+
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdownContent');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        document.addEventListener('click', function (event) {
+            const dropdown = document.getElementById('userDropdownContent');
+            const dropdownBtn = document.getElementById('userDropdownBtn');
+            if (dropdown && dropdownBtn) {
+                if (!dropdownBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        });
+
+        function openSettings() {
+            const dropdown = document.getElementById('userDropdownContent');
+            if (dropdown) dropdown.classList.remove('show');
+            showNotification('Settings functionality coming soon!', 'info');
+        }
+
+        function showLogoutConfirmation() {
+            const dropdown = document.getElementById('userDropdownContent');
+            if (dropdown) dropdown.classList.remove('show');
+            const logoutModal = document.getElementById('logoutModal');
+            if (logoutModal) logoutModal.classList.remove('hidden');
+        }
+
+        function closeLogoutModal() {
+            const logoutModal = document.getElementById('logoutModal');
+            if (logoutModal) logoutModal.classList.add('hidden');
+        }
+
+        async function confirmLogout() {
+            try {
+                showNotification('Logging out...', 'info');
+                await fetch('/logout', { method: 'GET', credentials: 'same-origin' });
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+            window.location.href = '/';
+            closeLogoutModal();
+        }
+
+        // ===== MERGED DOMContentLoaded =====
+        document.addEventListener('DOMContentLoaded', function () {
+            const input = document.getElementById('messageInput');
+            if (input) adjustTextareaHeight(input);
+            loadChatHistory();
+            loadUserInfo();
+            const feedbackModal = document.getElementById('feedbackModal');
+            if (feedbackModal) {
+                feedbackModal.addEventListener('click', function (e) {
+                    if (e.target === this) closeFeedbackModal();
+                });
+            }
+            const logoutModal = document.getElementById('logoutModal');
+            if (logoutModal) {
+                logoutModal.addEventListener('click', function (e) {
+                    if (e.target === this) closeLogoutModal();
+                });
+            }
+        });
+
+        document.querySelector('.search-box').addEventListener('input', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const chatItems = document.querySelectorAll('.chat-item');
+            chatItems.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>
