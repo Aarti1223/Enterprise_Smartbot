@@ -21,3 +21,4 @@ node_modules/
 *.pth
 *.onnx
 *.bin
+venv/
